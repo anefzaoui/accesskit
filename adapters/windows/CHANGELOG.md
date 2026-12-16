@@ -38,6 +38,20 @@
     * accesskit bumped from 0.16.2 to 0.16.3
     * accesskit_consumer bumped from 0.24.2 to 0.24.3
 
+## [0.36.0](https://github.com/AccessKit/accesskit/compare/accesskit_windows-v0.35.3...accesskit_windows-v0.36.0) (2026-12-16)
+
+
+### Features
+
+* Expose spelling and grammar errors on all platforms ([af860fa](https://github.com/AccessKit/accesskit/commit/af860fad8cdd24c53a92d7d12cb10db193beee7e))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * accesskit_consumer bumped from 0.39.3 to 0.40.0
+
 ## [0.35.3](https://github.com/AccessKit/accesskit/compare/accesskit_windows-v0.35.2...accesskit_windows-v0.35.3) (2026-12-06)
 
 

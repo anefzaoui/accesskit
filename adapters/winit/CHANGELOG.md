@@ -147,6 +147,19 @@
     * accesskit_macos bumped from 0.18.0 to 0.18.1
     * accesskit_unix bumped from 0.13.0 to 0.13.1
 
+## [0.34.4](https://github.com/AccessKit/accesskit/compare/accesskit_winit-v0.34.3...accesskit_winit-v0.34.4) (2026-12-16)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * accesskit_windows bumped from 0.35.3 to 0.36.0
+    * accesskit_macos bumped from 0.27.3 to 0.28.0
+    * accesskit_unix bumped from 0.24.2 to 0.25.0
+    * accesskit_android bumped from 0.10.0 to 0.11.0
+    * accesskit_ios bumped from 0.3.0 to 0.4.0
+
 ## [0.34.3](https://github.com/AccessKit/accesskit/compare/accesskit_winit-v0.34.2...accesskit_winit-v0.34.3) (2026-12-06)
 
 
