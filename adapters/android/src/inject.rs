@@ -232,11 +232,24 @@ fn delegate_class(env: &mut JNIEnv) -> &'static JClass<'static> {
                 env.new_direct_byte_buffer(dex_bytes.as_ptr() as *mut u8, dex_bytes.len())
             }
             .unwrap();
+            // The system class loader as the parent, not none: Android 8 and 9 resolve the
+            // framework classes the delegate extends (View.AccessibilityDelegate) only through
+            // a parent, and fail to load it without one (accesskit#880).
+            let system_class_loader = env
+                .call_static_method(
+                    "java/lang/ClassLoader",
+                    "getSystemClassLoader",
+                    "()Ljava/lang/ClassLoader;",
+                    &[],
+                )
+                .unwrap()
+                .l()
+                .unwrap();
             let dex_class_loader = env
                 .new_object(
                     &dex_class_loader_class,
                     "(Ljava/nio/ByteBuffer;Ljava/lang/ClassLoader;)V",
-                    &[(&dex_buffer).into(), (&JObject::null()).into()],
+                    &[(&dex_buffer).into(), (&system_class_loader).into()],
                 )
                 .unwrap();
             let class_name = env.new_string("dev.accesskit.android.Delegate").unwrap();
