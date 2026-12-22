@@ -24,7 +24,7 @@ use windows::{
 use crate::window_handle::WindowHandle;
 
 use super::{
-    Adapter,
+    Adapter, QueuedEvents,
     context::{ActionHandlerNoMut, ActionHandlerWrapper},
 };
 
@@ -129,9 +129,20 @@ extern "system" fn wndproc(window: HWND, message: u32, wparam: WPARAM, lparam: L
             update_window_focus_state(window, false);
             LRESULT(0)
         }
+        WM_RUN_WITH_ADAPTER => {
+            let state = unsafe { &*get_window_state(window) };
+            let f: Box<RunWithAdapter> = unsafe { *Box::from_raw(lparam.0 as *mut _) };
+            // As an app does: the adapter isn't borrowed while events are raised.
+            let events = f(&mut state.adapter.borrow_mut());
+            events.raise();
+            LRESULT(0)
+        }
         _ => unsafe { DefWindowProcW(window, message, wparam, lparam) },
     }
 }
+
+const WM_RUN_WITH_ADAPTER: u32 = WM_APP + 1;
+type RunWithAdapter = dyn FnOnce(&mut Adapter) -> QueuedEvents + Send;
 
 fn create_window(
     title: &str,
@@ -176,6 +187,23 @@ impl Scope {
     pub(crate) fn show_and_focus_window(&self) {
         let _ = unsafe { ShowWindow(self.window.0, SW_SHOW) };
         let _ = unsafe { SetForegroundWindow(self.window.0) };
+    }
+
+    /// Raises the events `f` returns, on the window's thread; returns once they are raised.
+    pub(crate) fn raise_on_window_thread(
+        &self,
+        f: impl 'static + FnOnce(&mut Adapter) -> QueuedEvents + Send,
+    ) {
+        let f: Box<RunWithAdapter> = Box::new(f);
+        let f = Box::into_raw(Box::new(f));
+        unsafe {
+            SendMessageW(
+                self.window.0,
+                WM_RUN_WITH_ADAPTER,
+                None,
+                Some(LPARAM(f as _)),
+            )
+        };
     }
 }
 
@@ -333,5 +361,6 @@ impl IUIAutomationFocusChangedEventHandler_Impl for FocusEventHandler_Impl {
     }
 }
 
+mod refused_events;
 mod simple;
 mod subclassed;

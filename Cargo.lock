@@ -113,6 +113,7 @@ dependencies = [
  "accesskit_consumer",
  "example_common",
  "hashbrown",
+ "log",
  "parking_lot",
  "raw-window-handle 0.6.2",
  "scopeguard",
